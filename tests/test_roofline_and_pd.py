@@ -13,9 +13,15 @@ def test_roofline_scaling_and_bottleneck_classification() -> None:
     accels = load_accelerators()
     m3 = models["qwen2.5-3b-instruct"]
 
-    t4 = estimate_roofline(m3, accels["nvidia_t4_16gb"], "fp16", prompt_len=4096, output_len=256, batch_size=1)
-    h100 = estimate_roofline(m3, accels["nvidia_h100_80gb"], "bf16", prompt_len=4096, output_len=256, batch_size=1)
-    mi300x = estimate_roofline(m3, accels["amd_mi300x_192gb"], "bf16", prompt_len=4096, output_len=256, batch_size=1)
+    t4 = estimate_roofline(
+        m3, accels["nvidia_t4_16gb"], "fp16", prompt_len=4096, output_len=256, batch_size=1
+    )
+    h100 = estimate_roofline(
+        m3, accels["nvidia_h100_80gb"], "bf16", prompt_len=4096, output_len=256, batch_size=1
+    )
+    mi300x = estimate_roofline(
+        m3, accels["amd_mi300x_192gb"], "bf16", prompt_len=4096, output_len=256, batch_size=1
+    )
 
     assert t4.data_source == "analytical_estimate"
     assert h100.data_source == "analytical_estimate"
@@ -32,8 +38,12 @@ def test_disaggregated_kv_transfer_exact_bytes_and_link_ordering() -> None:
     accels = load_accelerators()
     m3 = models["qwen2.5-3b-instruct"]
 
-    pcie_l4 = estimate_disaggregated_vs_aggregated(m3, accels["nvidia_l4_24gb"], "bf16", prompt_len=8192)
-    nvlink_h100 = estimate_disaggregated_vs_aggregated(m3, accels["nvidia_h100_80gb"], "bf16", prompt_len=8192)
+    pcie_l4 = estimate_disaggregated_vs_aggregated(
+        m3, accels["nvidia_l4_24gb"], "bf16", prompt_len=8192
+    )
+    nvlink_h100 = estimate_disaggregated_vs_aggregated(
+        m3, accels["nvidia_h100_80gb"], "bf16", prompt_len=8192
+    )
 
     expected_kv_mb = (2 * 36 * 2 * 128 * 2 * 8192) / (1024**2)
     assert pcie_l4.kv_transfer_mb == pytest.approx(expected_kv_mb, rel=1e-3)

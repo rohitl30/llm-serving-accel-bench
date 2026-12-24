@@ -67,7 +67,9 @@ class OpenAICompatHTTPBackend(ServingBackend):
         self.max_concurrency = max(1, max_concurrency)
         self.use_chat_endpoint = use_chat_endpoint
 
-    def _build_request(self, prompt: BenchmarkPrompt, max_tokens: int) -> tuple[str, dict[str, Any]]:
+    def _build_request(
+        self, prompt: BenchmarkPrompt, max_tokens: int
+    ) -> tuple[str, dict[str, Any]]:
         if self.use_chat_endpoint:
             path = "/v1/chat/completions"
             body: dict[str, Any] = {
@@ -123,9 +125,7 @@ class OpenAICompatHTTPBackend(ServingBackend):
         t_end = time.perf_counter()
         e2e_ms = (t_end - t_start) * 1000.0
         ttft_ms = ((t_first - t_start) * 1000.0) if t_first is not None else e2e_ms
-        itls = [
-            (token_times[i] - token_times[i - 1]) * 1000.0 for i in range(1, len(token_times))
-        ]
+        itls = [(token_times[i] - token_times[i - 1]) * 1000.0 for i in range(1, len(token_times))]
         return ttft_ms, itls, max(chunks_received, 0), e2e_ms, error
 
     def _execute_one(
@@ -158,7 +158,9 @@ class OpenAICompatHTTPBackend(ServingBackend):
                 d_ttft, itls, n_tok, d_e2e, d_err = self._stream_single(
                     client, self.base_url, prompt, max_tokens=prompt.max_new_tokens
                 )
-                kv_transfer_ms = max(0.0, d_ttft)  # Client-observed handoff until first decode token
+                kv_transfer_ms = max(
+                    0.0, d_ttft
+                )  # Client-observed handoff until first decode token
                 _ = t_xfer_start
                 ttft_ms = p_e2e + d_ttft
                 e2e_ms = p_e2e + d_e2e

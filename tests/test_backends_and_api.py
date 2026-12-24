@@ -19,7 +19,10 @@ def test_parse_sse_delta_line_completions_and_chat() -> None:
     assert parse_sse_delta_line(": keep-alive") == (None, False)
     assert parse_sse_delta_line("data: [DONE]") == (None, True)
     assert parse_sse_delta_line('data: {"choices":[{"text":"Hello"}]}') == ("Hello", False)
-    assert parse_sse_delta_line('data: {"choices":[{"delta":{"content":" world"}}]}') == (" world", False)
+    assert parse_sse_delta_line('data: {"choices":[{"delta":{"content":" world"}}]}') == (
+        " world",
+        False,
+    )
     assert parse_sse_delta_line("data: {bad-json") == (None, False)
 
 
@@ -103,7 +106,9 @@ def test_fastapi_endpoints() -> None:
     assert r_compat.status_code == 200
     assert r_compat.json()["count"] == 10
 
-    r_roof = client.get("/roofline", params={"model_id": "qwen2.5-3b-instruct", "precision": "bf16"})
+    r_roof = client.get(
+        "/roofline", params={"model_id": "qwen2.5-3b-instruct", "precision": "bf16"}
+    )
     assert r_roof.status_code == 200
     assert r_roof.json()["data_source"] == "analytical_estimate"
     assert len(r_roof.json()["roofline"]) >= 8

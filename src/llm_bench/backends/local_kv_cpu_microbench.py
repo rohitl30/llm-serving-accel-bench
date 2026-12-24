@@ -174,7 +174,9 @@ class LocalKVCpuMicrobenchBackend(ServingBackend):
                         x_suffix = self.rng.standard_normal(
                             (suffix_len, self.model.hidden_size), dtype=np.float32
                         )
-                        h_prefill, kv_cache = self._gqa_prefill_layers(x_suffix, cached_kv=cached_kv)
+                        h_prefill, kv_cache = self._gqa_prefill_layers(
+                            x_suffix, cached_kv=cached_kv
+                        )
                     else:
                         x_pref = prefix_input_cache.get(prompt.prefix_hash)
                         if x_pref is None:
@@ -189,7 +191,9 @@ class LocalKVCpuMicrobenchBackend(ServingBackend):
                         x_suffix = self.rng.standard_normal(
                             (suffix_len, self.model.hidden_size), dtype=np.float32
                         )
-                        h_prefill, kv_cache = self._gqa_prefill_layers(x_suffix, cached_kv=cached_kv)
+                        h_prefill, kv_cache = self._gqa_prefill_layers(
+                            x_suffix, cached_kv=cached_kv
+                        )
                 else:
                     x_full = self.rng.standard_normal(
                         (prompt.prompt_tokens, self.model.hidden_size), dtype=np.float32
@@ -221,7 +225,8 @@ class LocalKVCpuMicrobenchBackend(ServingBackend):
                     bg_future = None
                     if mode == "aggregated" and step > 0 and step % 4 == 0:
                         bg_future = bg_pool.submit(
-                            _make_interference_prefill, min(max(prompt.prompt_tokens // 2, 128), 512)
+                            _make_interference_prefill,
+                            min(max(prompt.prompt_tokens // 2, 128), 512),
                         )
                     last_token_vec, kv_cache = self._gqa_decode_step(last_token_vec, kv_cache)
                     if bg_future is not None:

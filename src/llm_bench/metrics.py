@@ -58,7 +58,9 @@ def summarize_requests(
     cache_hit_rate = (
         (total_cache_hits / total_cacheable)
         if total_cacheable > 0
-        else (sum(1 for r in succeeded if r.prefix_cache_hit) / len(succeeded) if succeeded else 0.0)
+        else (
+            sum(1 for r in succeeded if r.prefix_cache_hit) / len(succeeded) if succeeded else 0.0
+        )
     )
 
     return SummaryKPIs(

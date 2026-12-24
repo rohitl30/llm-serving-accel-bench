@@ -53,19 +53,25 @@ def test_hbm_feasibility_and_max_batch_size() -> None:
     m7 = models["qwen2.5-7b-instruct"]
 
     # Qwen2.5-3B in FP16 at 8k ctx fits comfortably on L4 (24GB).
-    res_l4 = estimate_feasibility(m3, accels["nvidia_l4_24gb"], "fp16", context_len=8192, batch_size=1)
+    res_l4 = estimate_feasibility(
+        m3, accels["nvidia_l4_24gb"], "fp16", context_len=8192, batch_size=1
+    )
     assert res_l4.fits is True
     assert res_l4.data_source == "analytical_estimate"
     assert res_l4.total_required_gib < 24.0
 
     # Qwen2.5-7B in FP16 OOMs on T4 (16GB) even at 1k ctx, bs=1.
-    res_t4_7b = estimate_feasibility(m7, accels["nvidia_t4_16gb"], "fp16", context_len=1024, batch_size=1)
+    res_t4_7b = estimate_feasibility(
+        m7, accels["nvidia_t4_16gb"], "fp16", context_len=1024, batch_size=1
+    )
     assert res_t4_7b.fits is False
     assert res_t4_7b.status == "oom"
     assert max_feasible_batch_size(m7, accels["nvidia_t4_16gb"], "fp16", context_len=1024) == 0
 
     # Qwen2.5-3B in FP8 on T4 is marked unsupported_precision regardless of VRAM.
-    res_t4_fp8 = estimate_feasibility(m3, accels["nvidia_t4_16gb"], "fp8_e4m3", context_len=1024, batch_size=1)
+    res_t4_fp8 = estimate_feasibility(
+        m3, accels["nvidia_t4_16gb"], "fp8_e4m3", context_len=1024, batch_size=1
+    )
     assert res_t4_fp8.fits is False
     assert res_t4_fp8.status == "unsupported_precision"
 
@@ -89,5 +95,8 @@ def test_compatibility_matrix_completeness_and_hardware_rules() -> None:
     assert lookup_compatibility("google_tpu_v5e_1_16gb", "bf16").status == "native"
     assert lookup_compatibility("google_tpu_v5e_1_16gb", "int4_nf4_bnb").status == "unsupported"
     assert lookup_compatibility("google_tpu_v5e_1_16gb", "int4_gptq").status == "unsupported"
-    assert lookup_compatibility("google_tpu_v2_8_16gb", "int8_smoothquant_w8a8").status == "unsupported"
+    assert (
+        lookup_compatibility("google_tpu_v2_8_16gb", "int8_smoothquant_w8a8").status
+        == "unsupported"
+    )
     assert lookup_compatibility("local_cpu", "gguf_q4_k_m").status == "native"

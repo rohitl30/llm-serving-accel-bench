@@ -20,7 +20,11 @@ def _cmd_plan(args: argparse.Namespace) -> None:
     models = load_models()
     accels = load_accelerators()
     model = models[args.model]
-    precisions = args.precisions.split(",") if args.precisions else ["fp16", "bf16", "fp8_e4m3", "int8_smoothquant_w8a8", "int4_awq"]
+    precisions = (
+        args.precisions.split(",")
+        if args.precisions
+        else ["fp16", "bf16", "fp8_e4m3", "int8_smoothquant_w8a8", "int4_awq"]
+    )
 
     rows = []
     for accel in accels.values():
@@ -53,7 +57,9 @@ def _cmd_plan(args: argparse.Namespace) -> None:
                 }
             )
     df = pd.DataFrame(rows)
-    print(f"\n[analytical_estimate] Feasibility Plan: {model.display_name} | ctx={args.context} | bs={args.batch_size}\n")
+    print(
+        f"\n[analytical_estimate] Feasibility Plan: {model.display_name} | ctx={args.context} | bs={args.batch_size}\n"
+    )
     print(df.to_string(index=False))
 
 
@@ -149,7 +155,14 @@ def _cmd_export_all(args: argparse.Namespace) -> None:
     feas_rows = []
     for model in models.values():
         for accel in accels.values():
-            for prec in ["fp16", "bf16", "fp8_e4m3", "int8_smoothquant_w8a8", "int4_awq", "int4_nf4_bnb"]:
+            for prec in [
+                "fp16",
+                "bf16",
+                "fp8_e4m3",
+                "int8_smoothquant_w8a8",
+                "int4_awq",
+                "int4_nf4_bnb",
+            ]:
                 for ctx in [1024, 8192, 16384, 24576]:
                     res = estimate_feasibility(model, accel, prec, ctx, batch_size=1)
                     feas_rows.append(res.model_dump())
@@ -162,11 +175,21 @@ def _cmd_export_all(args: argparse.Namespace) -> None:
             continue
         for prec in ["fp16", "bf16", "fp8_e4m3", "int8_smoothquant_w8a8", "int4_awq"]:
             roof = estimate_roofline(
-                models["qwen2.5-3b-instruct"], accel, prec, prompt_len=4096, output_len=256, batch_size=1
+                models["qwen2.5-3b-instruct"],
+                accel,
+                prec,
+                prompt_len=4096,
+                output_len=256,
+                batch_size=1,
             )
             roof_rows.append(roof.model_dump())
         disagg = estimate_disaggregated_vs_aggregated(
-            models["qwen2.5-3b-instruct"], accel, "bf16", prompt_len=8192, output_len=256, decode_batch_size=8
+            models["qwen2.5-3b-instruct"],
+            accel,
+            "bf16",
+            prompt_len=8192,
+            output_len=256,
+            decode_batch_size=8,
         )
         disagg_rows.append(disagg.model_dump())
     pd.DataFrame(roof_rows).to_csv(out_dir / "roofline_qwen3b.csv", index=False)
@@ -175,7 +198,9 @@ def _cmd_export_all(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="llm-bench", description="LLM Serving & Accelerator Benchmark CLI")
+    parser = argparse.ArgumentParser(
+        prog="llm-bench", description="LLM Serving & Accelerator Benchmark CLI"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_plan = sub.add_parser("plan", help="Show analytical HBM feasibility & compatibility plan.")
@@ -195,11 +220,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_roof.set_defaults(func=_cmd_roofline)
 
     p_run = sub.add_parser("run", help="Run a real measured benchmark against a backend.")
-    p_run.add_argument("--backend", choices=["local_cpu_microbench", "openai_compat_http"], default="local_cpu_microbench")
+    p_run.add_argument(
+        "--backend",
+        choices=["local_cpu_microbench", "openai_compat_http"],
+        default="local_cpu_microbench",
+    )
     p_run.add_argument("--model", default="qwen2.5-0.5b-instruct")
     p_run.add_argument("--accelerator-id", default="local_cpu")
     p_run.add_argument("--precision", default="fp32")
-    p_run.add_argument("--mode", choices=["prefill_only", "decode_only", "aggregated", "disaggregated"], default="aggregated")
+    p_run.add_argument(
+        "--mode",
+        choices=["prefill_only", "decode_only", "aggregated", "disaggregated"],
+        default="aggregated",
+    )
     p_run.add_argument("--context", type=int, default=1024)
     p_run.add_argument("--output-len", type=int, default=32)
     p_run.add_argument("--num-requests", type=int, default=6)
@@ -213,7 +246,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--prefill-base-url", default=None)
     p_run.add_argument("--serving-model-name", default=None)
     p_run.add_argument("--concurrency", type=int, default=4)
-    p_run.add_argument("--output-jsonl", type=Path, default=Path("results/runs/measured_runs.jsonl"))
+    p_run.add_argument(
+        "--output-jsonl", type=Path, default=Path("results/runs/measured_runs.jsonl")
+    )
     p_run.set_defaults(func=_cmd_run)
 
     p_cmp = sub.add_parser("compare", help="Compare standardized JSONL benchmark runs.")

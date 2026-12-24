@@ -108,7 +108,16 @@ def plot_hbm_feasibility() -> None:
             for c in range(len(contexts)):
                 val = mat[r, c]
                 txt_color = "white" if (val > 102 or val < 35) else "#111827"
-                ax.text(c, r, ann[r][c], ha="center", va="center", fontsize=8.0, fontweight="bold", color=txt_color)
+                ax.text(
+                    c,
+                    r,
+                    ann[r][c],
+                    ha="center",
+                    va="center",
+                    fontsize=8.0,
+                    fontweight="bold",
+                    color=txt_color,
+                )
 
         if ax is axes[0]:
             ax.set_yticks(range(len(rows_spec)))
@@ -166,13 +175,24 @@ def plot_precision_compatibility() -> None:
     ax.imshow(mat, cmap=cmap, vmin=0, vmax=3, aspect="auto")
 
     ax.set_xticks(range(len(PRECISIONS)))
-    ax.set_xticklabels([PRECISION_LABELS[p] for p in PRECISIONS], rotation=25, ha="right", fontsize=9)
+    ax.set_xticklabels(
+        [PRECISION_LABELS[p] for p in PRECISIONS], rotation=25, ha="right", fontsize=9
+    )
     ax.set_yticks(range(len(accels)))
     ax.set_yticklabels([ACCEL_SHORT[a] for a in accels], fontsize=9)
 
     for r in range(len(accels)):
         for c in range(len(PRECISIONS)):
-            ax.text(c, r, labels[r][c], ha="center", va="center", fontsize=8.0, fontweight="bold", color="white")
+            ax.text(
+                c,
+                r,
+                labels[r][c],
+                ha="center",
+                va="center",
+                fontsize=8.0,
+                fontweight="bold",
+                color="white",
+            )
 
     ax.set_xticks(np.arange(-0.5, len(PRECISIONS), 1), minor=True)
     ax.set_yticks(np.arange(-0.5, len(accels), 1), minor=True)
@@ -185,8 +205,20 @@ def plot_precision_compatibility() -> None:
         Patch(facecolor="#f59e0b", label="Limited backend / partial"),
         Patch(facecolor="#dc2626", label="Unsupported"),
     ]
-    ax.legend(handles=legend_handles, loc="upper center", bbox_to_anchor=(0.5, 1.11), ncol=4, frameon=False, fontsize=9.2)
-    fig.suptitle("Accelerator × Precision / Quantization Compatibility Matrix", fontsize=14, fontweight="bold", y=0.98)
+    ax.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.11),
+        ncol=4,
+        frameon=False,
+        fontsize=9.2,
+    )
+    fig.suptitle(
+        "Accelerator × Precision / Quantization Compatibility Matrix",
+        fontsize=14,
+        fontweight="bold",
+        y=0.98,
+    )
     fig.subplots_adjust(left=0.14, right=0.98, top=0.82, bottom=0.18)
 
     out_path = ASSETS_DIR / "precision_compatibility_matrix.png"
@@ -228,7 +260,9 @@ def plot_roofline_comparison() -> None:
         hatches = []
         for aid, _ in selected_accels:
             actual_prec = "fp16" if (aid == "nvidia_t4_16gb" and prec_key == "bf16") else prec_key
-            est = estimate_roofline(m3, accels[aid], actual_prec, prompt_len=4096, output_len=256, batch_size=1)
+            est = estimate_roofline(
+                m3, accels[aid], actual_prec, prompt_len=4096, output_len=256, batch_size=1
+            )
             if est.compatibility_status == "unsupported":
                 decode_vals.append(0.0)
                 ttft_vals.append(0.0)
@@ -239,16 +273,40 @@ def plot_roofline_comparison() -> None:
                 hatches.append("///" if est.compatibility_status == "limited_backend" else "")
 
         offset = (i - 1) * w
-        bars1 = ax1.bar(x + offset, decode_vals, width=w, color=color, alpha=0.9, label=prec_label, edgecolor="white")
+        bars1 = ax1.bar(
+            x + offset,
+            decode_vals,
+            width=w,
+            color=color,
+            alpha=0.9,
+            label=prec_label,
+            edgecolor="white",
+        )
         bars2 = ax2.bar(x + offset, ttft_vals, width=w, color=color, alpha=0.9, edgecolor="white")
         for b1, b2, h in zip(bars1, bars2, hatches, strict=True):
             if h:
                 b1.set_hatch(h)
                 b2.set_hatch(h)
             if b1.get_height() > 0:
-                ax1.text(b1.get_x() + b1.get_width() / 2, b1.get_height() + 8, f"{b1.get_height():.0f}", ha="center", va="bottom", fontsize=6.6, color=TEXT)
+                ax1.text(
+                    b1.get_x() + b1.get_width() / 2,
+                    b1.get_height() + 8,
+                    f"{b1.get_height():.0f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=6.6,
+                    color=TEXT,
+                )
             if b2.get_height() > 0:
-                ax2.text(b2.get_x() + b2.get_width() / 2, b2.get_height() + 18, f"{b2.get_height():.0f}", ha="center", va="bottom", fontsize=6.6, color=TEXT)
+                ax2.text(
+                    b2.get_x() + b2.get_width() / 2,
+                    b2.get_height() + 18,
+                    f"{b2.get_height():.0f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=6.6,
+                    color=TEXT,
+                )
 
     ax1.set_ylabel("Decode Speed (tok/s / req)\nHigher is better")
     ax1.set_title("Single-Request Decode Throughput (Memory-Bandwidth Bound)", loc="left", pad=6)
@@ -297,27 +355,56 @@ def plot_local_microbench() -> None:
     """Plot ACTUAL measured local_cpu_microbench results from JSONL."""
     records = load_run_records(RUNS_FILE)
     if not records:
-        raise FileNotFoundError(f"No measured JSONL runs found at {RUNS_FILE}. Run scripts/run_local_suite.py first.")
+        raise FileNotFoundError(
+            f"No measured JSONL runs found at {RUNS_FILE}. Run scripts/run_local_suite.py first."
+        )
     df = records_to_dataframe(records)
 
-    pc_df = df[(df["mode"] == "aggregated") & (df["context_len"].isin([256, 512, 1024, 2048]))].copy()
+    pc_df = df[
+        (df["mode"] == "aggregated") & (df["context_len"].isin([256, 512, 1024, 2048]))
+    ].copy()
     # Keep only prefix_cache_scaling records (output_len == 16)
     pc_df = pc_df[pc_df["output_len"] == 16].sort_values("context_len")
-    mode_df = df[(df["context_len"].isin([64, 1024])) & (df["output_len"].isin([1, 24, 32])) & (df["prefix_cache"] == "OFF")].copy()
+    mode_df = df[
+        (df["context_len"].isin([64, 1024]))
+        & (df["output_len"].isin([1, 24, 32]))
+        & (df["prefix_cache"] == "OFF")
+    ].copy()
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.9))
     fig.subplots_adjust(left=0.07, right=0.97, top=0.79, bottom=0.17, wspace=0.25)
 
     # Panel A: Prefix caching ON vs OFF TTFT P50 across context lengths
     ctxs = sorted(pc_df["context_len"].unique())
-    off_ttft = [pc_df[(pc_df["context_len"] == c) & (pc_df["prefix_cache"] == "OFF")]["ttft_p50_ms"].values[0] for c in ctxs]
-    on_ttft = [pc_df[(pc_df["context_len"] == c) & (pc_df["prefix_cache"] == "ON")]["ttft_p50_ms"].values[0] for c in ctxs]
+    off_ttft = [
+        pc_df[(pc_df["context_len"] == c) & (pc_df["prefix_cache"] == "OFF")]["ttft_p50_ms"].values[
+            0
+        ]
+        for c in ctxs
+    ]
+    on_ttft = [
+        pc_df[(pc_df["context_len"] == c) & (pc_df["prefix_cache"] == "ON")]["ttft_p50_ms"].values[
+            0
+        ]
+        for c in ctxs
+    ]
     x = np.arange(len(ctxs))
     w = 0.35
-    b_off = ax1.bar(x - w / 2, off_ttft, width=w, color="#ef4444", label="Prefix Cache OFF (full prefill)")
-    b_on = ax1.bar(x + w / 2, on_ttft, width=w, color="#16a34a", label="Prefix Cache ON (75% shared KV)")
+    b_off = ax1.bar(
+        x - w / 2, off_ttft, width=w, color="#ef4444", label="Prefix Cache OFF (full prefill)"
+    )
+    b_on = ax1.bar(
+        x + w / 2, on_ttft, width=w, color="#16a34a", label="Prefix Cache ON (75% shared KV)"
+    )
     for b in list(b_off) + list(b_on):
-        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 8, f"{b.get_height():.0f}", ha="center", va="bottom", fontsize=8)
+        ax1.text(
+            b.get_x() + b.get_width() / 2,
+            b.get_height() + 8,
+            f"{b.get_height():.0f}",
+            ha="center",
+            va="bottom",
+            fontsize=8,
+        )
     ax1.set_xticks(x)
     ax1.set_xticklabels([f"{c} tok" for c in ctxs])
     ax1.set_ylabel("TTFT P50 (ms) — Lower is better")
@@ -336,7 +423,14 @@ def plot_local_microbench() -> None:
     b_p50 = ax2.bar(xm - w / 2, sub["itl_p50_ms"], width=w, color="#2563eb", label="ITL P50 (ms)")
     b_p95 = ax2.bar(xm + w / 2, sub["itl_p95_ms"], width=w, color="#f59e0b", label="ITL P95 (ms)")
     for b in list(b_p50) + list(b_p95):
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.6, f"{b.get_height():.1f}", ha="center", va="bottom", fontsize=8)
+        ax2.text(
+            b.get_x() + b.get_width() / 2,
+            b.get_height() + 0.6,
+            f"{b.get_height():.1f}",
+            ha="center",
+            va="bottom",
+            fontsize=8,
+        )
     label_map = {
         "decode_only": "Decode-Only\n(ctx=64, out=32)",
         "aggregated": "Aggregated\n(prefill contention)",

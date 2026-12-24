@@ -61,11 +61,7 @@ class ModelSpec(BaseModel):
     def kv_bytes_per_token(self, kv_dtype_bytes: float = 2.0) -> float:
         """Exact GQA KV-cache bytes per token per sequence across all layers: 2 * L * n_kv * d_head * bytes."""
         return (
-            2.0
-            * self.num_hidden_layers
-            * self.num_key_value_heads
-            * self.head_dim
-            * kv_dtype_bytes
+            2.0 * self.num_hidden_layers * self.num_key_value_heads * self.head_dim * kv_dtype_bytes
         )
 
 

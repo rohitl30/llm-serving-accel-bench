@@ -104,7 +104,9 @@ def estimate_roofline(
     eff_bw_frac = bw_efficiency if bw_efficiency is not None else accelerator.default_bw_efficiency
 
     # Weight-only quantization runs matmuls on FP16/BF16 Tensor Cores; apply minor dequant overhead.
-    dequant_penalty = 0.88 if precision in {"int4_awq", "int4_gptq", "int4_nf4_bnb", "gguf_q4_k_m"} else 1.0
+    dequant_penalty = (
+        0.88 if precision in {"int4_awq", "int4_gptq", "int4_nf4_bnb", "gguf_q4_k_m"} else 1.0
+    )
     effective_tflops = peak_tflops * eff_mfu * dequant_penalty
     effective_bw_gb_s = accelerator.memory_bw_gb_s * eff_bw_frac
 
@@ -208,7 +210,9 @@ def estimate_disaggregated_vs_aggregated(
 
     # Aggregated serving with chunked prefill stalls active decode steps by a prefill chunk slice.
     # Model conservative interference: 25% of a single long prefill stalls P99 ITL (or full slice if short).
-    prefill_interference_ms = min(prefill_est.prefill_ttft_ms, max(prefill_est.prefill_ttft_ms * 0.35, 10.0))
+    prefill_interference_ms = min(
+        prefill_est.prefill_ttft_ms, max(prefill_est.prefill_ttft_ms * 0.35, 10.0)
+    )
     agg_itl_p50 = decode_est.decode_itl_ms * 1.12
     agg_itl_p99 = decode_est.decode_itl_ms + prefill_interference_ms
     disagg_itl = decode_est.decode_itl_ms

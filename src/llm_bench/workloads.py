@@ -99,7 +99,9 @@ def generate_workload(
         else:
             unique_words = _deterministic_token_words(eff_prompt_len, seed=seed + 5000 + req_idx)
             prompt_text = " ".join(unique_words)
-            prefix_hash = hashlib.sha256(f"unique-{req_idx}-{prompt_text[:64]}".encode()).hexdigest()[:16]
+            prefix_hash = hashlib.sha256(
+                f"unique-{req_idx}-{prompt_text[:64]}".encode()
+            ).hexdigest()[:16]
 
         prompts.append(
             BenchmarkPrompt(

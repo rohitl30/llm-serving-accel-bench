@@ -110,13 +110,10 @@ class HFTransformersBackend(ServingBackend):
             t_end = time.perf_counter()
 
             ttft_ms = (
-                ((token_times[0] - t_start) * 1000.0)
-                if token_times
-                else (t_end - t_start) * 1000.0
+                ((token_times[0] - t_start) * 1000.0) if token_times else (t_end - t_start) * 1000.0
             )
             itls = [
-                (token_times[i] - token_times[i - 1]) * 1000.0
-                for i in range(1, len(token_times))
+                (token_times[i] - token_times[i - 1]) * 1000.0 for i in range(1, len(token_times))
             ]
             metrics.append(
                 PerRequestMetric(
