@@ -1,0 +1,193 @@
+# Published vendor hardware specifications (dense peak compute, NOT 2:4 sparse).
+# Marked explicitly for analytical roofline & HBM feasibility modeling.
+# TPU v2-8 reports aggregate board specs (4 chips / 8 TensorCores) alongside per-chip HBM notes.
+accelerators:
+  nvidia_t4_16gb:
+    display_name: "NVIDIA T4 16GB"
+    vendor: "nvidia"
+    architecture: "Turing (sm_75)"
+    memory_gb: 16.0
+    memory_type: "GDDR6"
+    memory_bw_gb_s: 300.0
+    fp32_tflops: 8.1
+    fp16_tflops: 65.0
+    bf16_tflops: null
+    fp8_tflops: null
+    int8_tops: 130.0
+    interconnect_name: "PCIe Gen3 x16"
+    interconnect_bw_gb_s: 16.0
+    default_mfu: 0.35
+    default_bw_efficiency: 0.65
+    device_count_note: "1x GPU (Colab Free tier)"
+    source: "NVIDIA T4 Tensor Core Datasheet"
+
+  nvidia_l4_24gb:
+    display_name: "NVIDIA L4 24GB"
+    vendor: "nvidia"
+    architecture: "Ada Lovelace (sm_89)"
+    memory_gb: 24.0
+    memory_type: "GDDR6"
+    memory_bw_gb_s: 300.0
+    fp32_tflops: 30.3
+    fp16_tflops: 121.0
+    bf16_tflops: 121.0
+    fp8_tflops: 242.0
+    int8_tops: 242.0
+    interconnect_name: "PCIe Gen4 x16"
+    interconnect_bw_gb_s: 32.0
+    default_mfu: 0.40
+    default_bw_efficiency: 0.68
+    device_count_note: "1x GPU (Colab Pro / GCP g2-standard)"
+    source: "NVIDIA L4 Datasheet (dense tensor core specs)"
+
+  nvidia_a100_40gb:
+    display_name: "NVIDIA A100 40GB"
+    vendor: "nvidia"
+    architecture: "Ampere (sm_80)"
+    memory_gb: 40.0
+    memory_type: "HBM2"
+    memory_bw_gb_s: 1555.0
+    fp32_tflops: 19.5
+    fp16_tflops: 312.0
+    bf16_tflops: 312.0
+    fp8_tflops: null
+    int8_tops: 624.0
+    interconnect_name: "NVLink 3.0 (600 GB/s bi-dir)"
+    interconnect_bw_gb_s: 300.0
+    default_mfu: 0.45
+    default_bw_efficiency: 0.72
+    device_count_note: "1x GPU (Colab Pro+ / PCIe or SXM4)"
+    source: "NVIDIA A100 40GB Datasheet (dense tensor core specs)"
+
+  nvidia_a100_80gb:
+    display_name: "NVIDIA A100 80GB SXM"
+    vendor: "nvidia"
+    architecture: "Ampere (sm_80)"
+    memory_gb: 80.0
+    memory_type: "HBM2e"
+    memory_bw_gb_s: 2039.0
+    fp32_tflops: 19.5
+    fp16_tflops: 312.0
+    bf16_tflops: 312.0
+    fp8_tflops: null
+    int8_tops: 624.0
+    interconnect_name: "NVLink 3.0 (600 GB/s bi-dir)"
+    interconnect_bw_gb_s: 300.0
+    default_mfu: 0.45
+    default_bw_efficiency: 0.74
+    device_count_note: "1x GPU (SXM4 80GB)"
+    source: "NVIDIA A100 80GB SXM Datasheet (dense tensor core specs)"
+
+  nvidia_h100_80gb:
+    display_name: "NVIDIA H100 80GB SXM5"
+    vendor: "nvidia"
+    architecture: "Hopper (sm_90)"
+    memory_gb: 80.0
+    memory_type: "HBM3"
+    memory_bw_gb_s: 3350.0
+    fp32_tflops: 67.0
+    fp16_tflops: 989.4
+    bf16_tflops: 989.4
+    fp8_tflops: 1978.9
+    int8_tops: 1978.9
+    interconnect_name: "NVLink 4.0 (900 GB/s bi-dir)"
+    interconnect_bw_gb_s: 450.0
+    default_mfu: 0.50
+    default_bw_efficiency: 0.76
+    device_count_note: "1x GPU (SXM5 80GB)"
+    source: "NVIDIA H100 SXM5 Datasheet (dense tensor core specs)"
+
+  amd_mi300x_192gb:
+    display_name: "AMD MI300X 192GB"
+    vendor: "amd"
+    architecture: "CDNA 3 (gfx942)"
+    memory_gb: 192.0
+    memory_type: "HBM3"
+    memory_bw_gb_s: 5300.0
+    fp32_tflops: 163.4
+    fp16_tflops: 1307.4
+    bf16_tflops: 1307.4
+    fp8_tflops: 2614.9
+    int8_tops: 2614.9
+    interconnect_name: "Infinity Fabric / xGMI (896 GB/s bi-dir)"
+    interconnect_bw_gb_s: 448.0
+    default_mfu: 0.42
+    default_bw_efficiency: 0.72
+    device_count_note: "1x OAM GPU (ROCm)"
+    source: "AMD Instinct MI300X Datasheet (dense matrix core specs)"
+
+  google_tpu_v2_8_16gb:
+    display_name: "Google TPU v2-8 (16GB/chip)"
+    vendor: "google_tpu"
+    architecture: "TPU v2 (4 chips / 8 TensorCores)"
+    memory_gb: 16.0
+    memory_type: "HBM"
+    memory_bw_gb_s: 600.0
+    fp32_tflops: null
+    fp16_tflops: null
+    bf16_tflops: 45.0
+    fp8_tflops: null
+    int8_tops: null
+    interconnect_name: "ICI (2D torus)"
+    interconnect_bw_gb_s: 62.5
+    default_mfu: 0.35
+    default_bw_efficiency: 0.60
+    device_count_note: "Per-chip specs shown; full v2-8 node = 4 chips / 64 GB HBM / 180 TFLOPS BF16 / 2,400 GB/s aggregate."
+    source: "Google Cloud TPU v2 System Architecture"
+
+  google_tpu_v5e_1_16gb:
+    display_name: "Google TPU v5e-1 (16GB)"
+    vendor: "google_tpu"
+    architecture: "TPU v5e (1 chip / 1 TensorCore)"
+    memory_gb: 16.0
+    memory_type: "HBM2e"
+    memory_bw_gb_s: 819.0
+    fp32_tflops: null
+    fp16_tflops: null
+    bf16_tflops: 197.0
+    fp8_tflops: null
+    int8_tops: 393.0
+    interconnect_name: "ICI (400 GB/s bi-dir)"
+    interconnect_bw_gb_s: 200.0
+    default_mfu: 0.45
+    default_bw_efficiency: 0.70
+    device_count_note: "1x chip (16 GiB usable HBM, 197 TFLOPS BF16, 393 TOPS INT8)"
+    source: "Google Cloud TPU v5e official documentation"
+
+  google_tpu_v5p_95gb:
+    display_name: "Google TPU v5p-1 (95GB)"
+    vendor: "google_tpu"
+    architecture: "TPU v5p (1 chip / 2 TensorCores)"
+    memory_gb: 95.0
+    memory_type: "HBM3"
+    memory_bw_gb_s: 2765.0
+    fp32_tflops: null
+    fp16_tflops: null
+    bf16_tflops: 459.0
+    fp8_tflops: null
+    int8_tops: 918.0
+    interconnect_name: "ICI (1,200 GB/s bi-dir / 4,800 Gbps)"
+    interconnect_bw_gb_s: 600.0
+    default_mfu: 0.48
+    default_bw_efficiency: 0.74
+    device_count_note: "1x chip (95 GiB user-allocatable HBM)"
+    source: "Google Cloud TPU v5p official documentation"
+
+  local_cpu:
+    display_name: "Local CPU (Ryzen 7 5825U)"
+    vendor: "cpu"
+    architecture: "x86-64 AVX2 (8C/16T)"
+    memory_gb: 15.3
+    memory_type: "DDR4 (dual-channel est.)"
+    memory_bw_gb_s: 35.0
+    fp32_tflops: 0.5
+    fp16_tflops: null
+    bf16_tflops: null
+    fp8_tflops: null
+    int8_tops: 1.0
+    interconnect_name: "Host RAM / localhost loopback"
+    interconnect_bw_gb_s: 25.0
+    default_mfu: 0.25
+    default_bw_efficiency: 0.50
+    device_count_note: "Local benchmark host (AMD Ryzen 7 5825U, ~15.3 GiB usable RAM); DDR4 BW & FP32 TFLOPS are conservative engineering estimates."
+    source: "Host WMI query (RAM/CPU) + conservative DDR4/AVX2 estimates"

@@ -1,0 +1,63 @@
+# Verified against raw Hugging Face config.json files on 2026-12-24:
+#   https://huggingface.co/Qwen/<hf_repo>/raw/main/config.json
+# All three models are Apache-2.0 licensed and ungated.
+models:
+  qwen2.5-0.5b-instruct:
+    display_name: "Qwen2.5-0.5B-Instruct"
+    hf_repo: "Qwen/Qwen2.5-0.5B-Instruct"
+    role: "smoke_ci_cpu"
+    license: "Apache-2.0"
+    gated: false
+    params_billions: 0.494
+    num_hidden_layers: 24
+    hidden_size: 896
+    intermediate_size: 4864
+    num_attention_heads: 14
+    num_key_value_heads: 2
+    head_dim: 64
+    vocab_size: 151936
+    max_position_embeddings: 32768
+    tie_word_embeddings: true
+    default_dtype: "bf16"
+    source: "HF raw config.json (Qwen/Qwen2.5-0.5B-Instruct)"
+    notes: "Smoke/CI/local CPU microbench architecture target. GQA ratio 7:1 (14 Q / 2 KV)."
+
+  qwen2.5-3b-instruct:
+    display_name: "Qwen2.5-3B-Instruct"
+    hf_repo: "Qwen/Qwen2.5-3B-Instruct"
+    role: "primary_flagship"
+    license: "Apache-2.0"
+    gated: false
+    params_billions: 3.086
+    num_hidden_layers: 36
+    hidden_size: 2048
+    intermediate_size: 11008
+    num_attention_heads: 16
+    num_key_value_heads: 2
+    head_dim: 128
+    vocab_size: 151936
+    max_position_embeddings: 32768
+    tie_word_embeddings: true
+    default_dtype: "bf16"
+    source: "HF raw config.json (Qwen/Qwen2.5-3B-Instruct)"
+    notes: "Primary flagship cross-accelerator target. GQA ratio 8:1 (16 Q / 2 KV). Fits T4/L4/TPU-v5e in quantized or moderate-context BF16."
+
+  qwen2.5-7b-instruct:
+    display_name: "Qwen2.5-7B-Instruct"
+    hf_repo: "Qwen/Qwen2.5-7B-Instruct"
+    role: "stretch_datacenter"
+    license: "Apache-2.0"
+    gated: false
+    params_billions: 7.616
+    num_hidden_layers: 28
+    hidden_size: 3584
+    intermediate_size: 18944
+    num_attention_heads: 28
+    num_key_value_heads: 4
+    head_dim: 128
+    vocab_size: 152064
+    max_position_embeddings: 32768
+    tie_word_embeddings: false
+    default_dtype: "bf16"
+    source: "HF raw config.json (Qwen/Qwen2.5-7B-Instruct)"
+    notes: "Stretch L4/A100/H100/MI300X/TPU-v5p target. GQA ratio 7:1 (28 Q / 4 KV). Untied embeddings add ~0.55B params."

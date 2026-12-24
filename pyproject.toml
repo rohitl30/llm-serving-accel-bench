@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-serving-accel-bench"
+version = "0.1.0"
+description = "Cross-accelerator LLM serving benchmark suite, HBM/KV feasibility & roofline model, precision compatibility matrix, and disaggregated P/D analysis."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rohit Luniya", email = "rohit.luniya619@gmail.com" }]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+hf = [
+    "torch>=2.3",
+    "transformers>=4.45",
+    "accelerate>=0.34",
+]
+gpu = [
+    "vllm>=0.6",
+    "bitsandbytes>=0.43",
+    "autoawq>=0.2",
+]
+rocm = [
+    "vllm>=0.6",
+]
+tpu = [
+    "jax>=0.4.30",
+]
+
+[project.scripts]
+llm-bench = "llm_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

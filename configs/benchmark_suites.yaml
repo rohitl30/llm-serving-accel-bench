@@ -1,0 +1,51 @@
+# Shared benchmark parameters and SLO targets across all accelerators & notebooks.
+context_lengths: [1024, 8192, 16384, 24576]
+batch_sizes: [1, 4, 8, 16]
+
+# Default serving SLOs used for goodput_pct calculation.
+slos:
+  interactive_chat:
+    ttft_ms_max: 500.0
+    itl_ms_max: 50.0
+  long_context_rag:
+    ttft_ms_max: 2000.0
+    itl_ms_max: 60.0
+  cpu_microbench:
+    ttft_ms_max: 1500.0
+    itl_ms_max: 120.0
+
+# Explicit runtime overhead assumptions used in HBM feasibility modeling.
+memory_overhead:
+  cuda_or_runtime_fixed_gb: 1.2
+  tpu_xla_runtime_fixed_gb: 1.5
+  cpu_runtime_fixed_gb: 0.8
+  kv_fragmentation_factor: 1.08
+  activation_overhead_fraction_of_weights: 0.10
+  recommended_headroom_fraction: 0.10
+  note: "Assumed buffers: fixed runtime/kernel workspace + 8% PagedAttention block fragmentation + dynamic prefill activation scratchpad."
+
+# Standardized workloads for cross-accelerator JSONL comparison.
+suites:
+  smoke_cpu:
+    model_id: "qwen2.5-0.5b-instruct"
+    context_lengths: [256, 512, 1024, 2048]
+    output_tokens: 32
+    shared_prefix_ratio: 0.75
+    num_requests: 8
+    qps_levels: [0.5, 1.0, 2.0]
+
+  gpu_flagship:
+    model_id: "qwen2.5-3b-instruct"
+    context_lengths: [1024, 8192, 16384, 24576]
+    output_tokens: 128
+    shared_prefix_ratio: 0.75
+    num_requests: 32
+    qps_levels: [0.5, 1.0, 2.0, 4.0, 8.0]
+
+  datacenter_stretch:
+    model_id: "qwen2.5-7b-instruct"
+    context_lengths: [1024, 8192, 16384, 24576]
+    output_tokens: 256
+    shared_prefix_ratio: 0.75
+    num_requests: 64
+    qps_levels: [1.0, 2.0, 4.0, 8.0, 16.0]
